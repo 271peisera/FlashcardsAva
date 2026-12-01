@@ -29,18 +29,71 @@ public class FlashCard
         //replace false with the appropriate method call
         while (!done)   // Reads the key/value pairs from the file and puts them into the map   
         {
-            key = info.next();  
-            value = info.next();
+            if(info.hasNext()){
+                key = info.next().trim();  
+            value = info.next().trim();
             info.nextLine();
             
             //Add the <key, value> pair to the map
             flashcards.put(key, value);
-            
+           
         }
+         else{
+                done = true;
+            }
+    }
+
 
         Scanner scan = new Scanner(System.in);
+        String input = "";
+        boolean stringY = false;
+        String pair = "";
+        
         // Interact with user, getting keys and displaying value
-        System.out.println();
+        while(!stringY){
+            boolean again = false;
+            boolean add = false;
+            
+            try{
+                System.out.println("Enter a String");
+                input = scan.nextLine();
+                
+            }
+            catch(Exception e){
+                scan.next();
+                System.out.print("That was not a string please try again.");
+            }
+            if (flashcards.containsKey(input)) {
+                    System.out.println(valueInfo + flashcards.get(input));
+                    stringY = true;
+                }
+                else {
+                    System.out.println("No information avalible. Would you like to add this term to the set?");
+                    add = scan.nextBoolean();
+                    if(add){
+                        System.out.println("What is the pair to this term?");
+                        pair = scan.nextLine();
+                        flashcards.put(input, pair);
+                    }
+                }
+                    
+            while(!again){
+                try{
+                System.out.println("Do you want to try again? (True/False)");
+                stringY = !scan.nextBoolean();
+                scan.nextLine();
+                again = true;
+            }
+            catch(Exception e){
+                scan.next();
+                System.out.println("Please enter True or False.");
+            }
+            }
+            
+            
+        }
+        
         
     }
 } 
+
