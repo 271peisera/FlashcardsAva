@@ -5,10 +5,10 @@ public class FlashCard
 {
     public static void main(String[] args) throws IOException 
     {
-        // Create your map, you can assume it will always be <String, String>
+        
         Map<String, String> flashcards = new HashMap<>();
         
-        // Set up file reading   
+
         String fileName = "data/numbers.txt";
         FileReader fin = new FileReader(fileName);
         Scanner info = new Scanner(fin);
@@ -26,15 +26,15 @@ public class FlashCard
         String value;
 
         boolean done = false;
-        //replace false with the appropriate method call
-        while (!done)   // Reads the key/value pairs from the file and puts them into the map   
+        
+        while (!done)  
         {
             if(info.hasNext()){
                 key = info.next().trim();  
             value = info.next().trim();
             info.nextLine();
             
-            //Add the <key, value> pair to the map
+        
             flashcards.put(key, value);
            
         }
@@ -53,12 +53,17 @@ public class FlashCard
             System.out.println("1. Practice Terms");
             System.out.println("2. Complete a Quiz");
             System.out.println("3. Quit");
+            if (!scan.hasNextLine()) {
+                System.out.println("Goodbye.");
+                correctChoice = true;
+                continue;
+            }
             choice = scan.nextLine().trim();
             if(choice.equals("1")){
-                option(valueInfo, flashcards, fileName);
+                option(valueInfo, flashcards, fileName, scan);
             }
             else if(choice.equals("2")){
-                quiz(flashcards);
+                quiz(flashcards, scan);
             }
             else if(choice.equals("3")){
                 System.out.println("Goodbye.");
@@ -75,35 +80,43 @@ public class FlashCard
     }
 
     public static void option(String valueInfo, Map<String, String> flashcards, String fileName) throws IOException {
-        Scanner scan = new Scanner(System.in);
+        option(valueInfo, flashcards, fileName, new Scanner(System.in));
+    }
+
+    public static void option(String valueInfo, Map<String, String> flashcards, String fileName, Scanner scan) throws IOException {
         String input = "";
         boolean stringY = false;
         String pair = "";
         
-        // Interact with user, getting keys and displaying value
+   
         while(!stringY){
             boolean again = false;
             boolean add = false;
             
-            try{
-                System.out.println("Enter a String");
-                input = scan.nextLine();
-                
+            System.out.println("Enter a String");
+            if (!scan.hasNextLine()) {
+                System.out.println("No more input. Returning to the menu.");
+                return;
             }
-            catch(Exception e){
-                scan.next();
-                System.out.print("That was not a string please try again.");
-            }
+            input = scan.nextLine().trim();
+
             if (flashcards.containsKey(input)) {
                     System.out.println(valueInfo + flashcards.get(input));
                     stringY = true;
                 }
                 else {
                     System.out.println("No information avalible. Would you like to add this term to the set?");
-                    add = scan.nextBoolean();
-                    scan.nextLine();
+                    Boolean response = readBoolean(scan);
+                    if (response == null) {
+                        return;
+                    }
+                    add = response;
                     if(add){
                         System.out.println("What is the pair to this term?");
+                        if (!scan.hasNextLine()) {
+                            System.out.println("No more input. Returning to the menu.");
+                            return;
+                        }
                         pair = scan.nextLine();
                         flashcards.put(input, pair);
                         try (BufferedWriter output = new BufferedWriter(new FileWriter(fileName, true))) { //used the Github AI to write this
@@ -114,16 +127,13 @@ public class FlashCard
                 }
                     
             while(!again){
-                try{
                 System.out.println("Do you want to try again? (True/False)");
-                stringY = !scan.nextBoolean();
-                scan.nextLine();
+                Boolean response = readBoolean(scan);
+                if (response == null) {
+                    return;
+                }
+                stringY = !response;
                 again = true;
-            }
-            catch(Exception e){
-                scan.next();
-                System.out.println("Please enter True or False.");
-            }
             }
             
             
@@ -131,7 +141,26 @@ public class FlashCard
         
     }
 
+    private static Boolean readBoolean(Scanner scan) {
+        while (scan.hasNextLine()) {
+            String response = scan.nextLine().trim();
+            if (response.equalsIgnoreCase("true")) {
+                return true;
+            }
+            if (response.equalsIgnoreCase("false")) {
+                return false;
+            }
+            System.out.println("Please enter True or False.");
+        }
+        System.out.println("No more input. Returning to the menu.");
+        return null;
+    }
+
     public static void quiz(Map<String, String> flashcards) {
+        quiz(flashcards, new Scanner(System.in));
+    }
+
+    public static void quiz(Map<String, String> flashcards, Scanner scan) {
         if (flashcards.isEmpty()) {
             System.out.println("There are no flashcards to quiz.");
             return;
@@ -139,11 +168,14 @@ public class FlashCard
 
         List<String> keys = new ArrayList<>(flashcards.keySet());
         Collections.shuffle(keys); //used ai to write this line
-        Scanner scan = new Scanner(System.in);
         int correct = 0;
 
         for (String key : keys) {
             System.out.println("What is the pair for: " + key + "?");
+            if (!scan.hasNextLine()) {
+                System.out.println("No more input. Quiz ended early.");
+                return;
+            }
             String answer = scan.nextLine().trim();
             String expected = flashcards.get(key).trim();
 
