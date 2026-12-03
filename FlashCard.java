@@ -45,24 +45,31 @@ public class FlashCard
     }
         String choice = "";
         Scanner scan = new Scanner(System.in);
-        System.out.println("Select an option to continue:");
-        System.out.println("1. Practice Terms");
-        System.out.println("2. Complete a Quiz");
-        System.out.println("3. Quit");
-        choice = scan.nextLine().trim();
+        
 
-        if(choice.equals("1")){
-            option(valueInfo, flashcards, fileName);
-        }
-        else if(choice.equals("2")){
-            quiz(flashcards);
-        }
-        else if(choice.equals("3")){
-            System.out.println("Goodbye.");
-        }
-        else{
+        boolean correctChoice = false;
+        while(!correctChoice){
+            System.out.println("Select an option to continue:");
+            System.out.println("1. Practice Terms");
+            System.out.println("2. Complete a Quiz");
+            System.out.println("3. Quit");
+            choice = scan.nextLine().trim();
+            if(choice.equals("1")){
+                option(valueInfo, flashcards, fileName);
+            }
+            else if(choice.equals("2")){
+                quiz(flashcards);
+            }
+            else if(choice.equals("3")){
+                System.out.println("Goodbye.");
+                correctChoice = true;
+            }
+            else{
             System.out.println("Invalid option.");
+            System.out.println("Select a valid number");
+            }
         }
+        
         
         
     }
@@ -131,7 +138,7 @@ public class FlashCard
         }
 
         List<String> keys = new ArrayList<>(flashcards.keySet());
-        Collections.shuffle(keys);
+        Collections.shuffle(keys); //used ai to write this line
         Scanner scan = new Scanner(System.in);
         int correct = 0;
 
